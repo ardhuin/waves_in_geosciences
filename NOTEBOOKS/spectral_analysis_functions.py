@@ -83,6 +83,8 @@ def FFT2D_one_array(arraya,dx,dy,n,isplot=0):
 
     Eta=np.zeros((nxtile,nytile))
     Eta_all=np.zeros((nxtile,nytile,mspec))
+    mean_all=np.zeros(mspec)
+    mean_allw=np.zeros(mspec)
     if isplot:
         fig1,ax1=plt.subplots(figsize=(12,6))
         ax1.pcolormesh(X,Y,arraya)
@@ -123,7 +125,11 @@ def FFT2D_one_array(arraya,dx,dy,n,isplot=0):
                 ax1.plot(X[[ix1,ix1,ix2,ix2,ix1]],Y[[iy1,iy2,iy2,iy1,iy1]],'-',color=colors[m],linewidth=2)
 
         ### 2. Work over 1 tile ------------------------------ 
-        tile_centered=array1-np.mean(array1.flatten())
+        meanval=np.mean(array1.flatten())
+        meanvalw=np.mean((array1*hanningxy).flatten())
+        mean_all[m]=meanval
+        mean_allw[m]=meanvalw
+        tile_centered=array1-meanval
         tile_by_windows = (tile_centered)*hanningxy
 
         # 
@@ -132,7 +138,7 @@ def FFT2D_one_array(arraya,dx,dy,n,isplot=0):
         Eta_all[:,:,m] = (abs(tileFFT_shift)**2) *normalization
         Eta[:,:] = Eta[:,:] + (abs(tileFFT_shift)**2) *normalization #          % sum of spectra for all tiles
 
-    return Eta/mspec,Eta_all,kx2,ky2,dkxtile,dkytile
+    return Eta/mspec,Eta_all,kx2,ky2,dkxtile,dkytile,mean_all,mean_allw
 
 
 #####################################################################################
